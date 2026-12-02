@@ -52,7 +52,7 @@
     "@aws-cdk/integ-tests-alpha": "latest",
     "@types/jest": "^30.0.0",
     "@types/node": "^18",
-    "aws-cdk-lib": "2.250.0",
+    "aws-cdk-lib": "2.278.0",
     "cdk-nag": "^2.38.2",
     "cdklabs-projen-project-types": "^0.3.16",
     "commit-and-tag-version": "^13",
@@ -71,12 +71,15 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "aws-cdk-lib": "^2.250.0",
+    "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.5.1"
   },
   "resolutions": {
     "minimatch": ">=5.0.1",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "glob@^10.4.1": "^14.0.6",
+    "glob@^13.0.6": "^14.0.6",
+    "tar@^7.5.7": "^8.0.2"
   },
   "keywords": [
     "aws-cdk",
