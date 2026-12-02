@@ -433,6 +433,10 @@
       "description": "Runs after upgrading dependencies",
       "steps": [
         {
+          "exec": "python3 projenrc/cdk_version.py update --file build/cdk-version.json",
+          "name": "cdkVersion to the newest aws-cdk-lib"
+        },
+        {
           "exec": "yarn up -R '*' '@*/*'",
           "name": "Every package to the newest version its parents allow"
         },
@@ -503,6 +507,9 @@
         },
         {
           "exec": "python3 -m unittest discover -s test -p \"test_*.py\" -v"
+        },
+        {
+          "exec": "python3 -m unittest discover -s projenrc -p \"test_*.py\""
         }
       ]
     },

@@ -5,12 +5,19 @@ import { CdklabsConstructLibrary } from 'cdklabs-projen-project-types';
 import { JsonPatch, javascript } from 'projen';
 import { NodePackageManager, UpgradeDependenciesSchedule } from 'projen/lib/javascript';
 
+// What the weekly upgrade does beyond projen's own: `upgradeCdk` moves cdkVersion (aws-cdk-lib, the
+// devDependency and the peerDependency's floor) to the newest release; `fixAdvisories` re-resolves
+// every package and resolves advisories no range allows a fix for. The upgrade PR's build tests both.
+const UPGRADE_MAIN = { upgradeCdk: true, fixAdvisories: true };
+const CDK_VERSION_FILE = 'build/cdk-version.json';
+
 const project = new CdklabsConstructLibrary ({
   author: 'AWS',
   authorAddress: 'aws-cdk-dev@amazon.com',
   homepage: 'https://github.com/cdklabs/cdk-multi-az-observability',
   repositoryUrl: 'https://github.com/cdklabs/cdk-multi-az-observability/',
-  cdkVersion: '2.250.0',
+  // Moved by the weekly upgrade (UPGRADE_MAIN.upgradeCdk, projenrc/cdk_version.py).
+  cdkVersion: JSON.parse(fs.readFileSync(CDK_VERSION_FILE, 'utf-8'))['aws-cdk-lib'],
   constructsVersion: '10.5.1',
   defaultReleaseBranch: 'main',
   jsiiVersion: '5.9.32',
@@ -257,12 +264,16 @@ project.tasks.tryFind('post-compile')?.exec(
 
 // Run Python unit tests for outlier detection as part of the test workflow
 project.tasks.tryFind('test')?.exec('python3 -m unittest discover -s test -p "test_*.py" -v');
+// The upgrade's own scripts (projenrc/*.py).
+project.tasks.tryFind('test')?.exec('python3 -m unittest discover -s projenrc -p "test_*.py"');
 
 // Force minimatch >= 5.0.1 and js-yaml >= 4.3.2 to eliminate vulnerable transitive dependencies,
 // plus the resolutions the weekly upgrade records for advisories no dependency range allows a fix
 // for (projenrc/advisories.py): each one a single descriptor ("minimatch@^9.0.4"), so a parent on
 // an unaffected major keeps it.
 const SECURITY_RESOLUTIONS = 'build/security-resolutions.json';
+// The upgrade's records (build/*.json) aren't part of the published package.
+project.npmignore?.exclude('/build/');
 const recorded: Record<string, { to: string }> = fs.existsSync(SECURITY_RESOLUTIONS)
   ? JSON.parse(fs.readFileSync(SECURITY_RESOLUTIONS, 'utf-8')) : {};
 project.package.addField('resolutions', {
@@ -275,8 +286,13 @@ project.package.addField('resolutions', {
 // allow (yarn's '*' doesn't match a scoped name, so '@*/*' too), then the advisories no range allows
 // a fix for, resolved to the next major. The upgrade PR's build tests the result before it merges.
 const postUpgrade = project.tasks.tryFind('post-upgrade')!;
-postUpgrade.exec("yarn up -R '*' '@*/*'", { name: 'Every package to the newest version its parents allow' });
-postUpgrade.exec(`python3 projenrc/advisories.py fix --file ${SECURITY_RESOLUTIONS}`, { name: 'Resolve advisories no range allows a fix for' });
+if (UPGRADE_MAIN.upgradeCdk) {
+  postUpgrade.exec(`python3 projenrc/cdk_version.py update --file ${CDK_VERSION_FILE}`, { name: 'cdkVersion to the newest aws-cdk-lib' });
+}
+if (UPGRADE_MAIN.fixAdvisories) {
+  postUpgrade.exec("yarn up -R '*' '@*/*'", { name: 'Every package to the newest version its parents allow' });
+  postUpgrade.exec(`python3 projenrc/advisories.py fix --file ${SECURITY_RESOLUTIONS}`, { name: 'Resolve advisories no range allows a fix for' });
+}
 
 // Only required for codebuild runner
 //project.github
