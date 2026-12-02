@@ -430,7 +430,17 @@
     },
     "post-upgrade": {
       "name": "post-upgrade",
-      "description": "Runs after upgrading dependencies"
+      "description": "Runs after upgrading dependencies",
+      "steps": [
+        {
+          "exec": "yarn up -R '*' '@*/*'",
+          "name": "Every package to the newest version its parents allow"
+        },
+        {
+          "exec": "python3 projenrc/advisories.py fix --file build/security-resolutions.json",
+          "name": "Resolve advisories no range allows a fix for"
+        }
+      ]
     },
     "pre-compile": {
       "name": "pre-compile",

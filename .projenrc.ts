@@ -1,5 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
+import * as fs from 'fs';
 import { CdklabsConstructLibrary } from 'cdklabs-projen-project-types';
 import { JsonPatch, javascript } from 'projen';
 import { NodePackageManager, UpgradeDependenciesSchedule } from 'projen/lib/javascript';
@@ -257,8 +258,25 @@ project.tasks.tryFind('post-compile')?.exec(
 // Run Python unit tests for outlier detection as part of the test workflow
 project.tasks.tryFind('test')?.exec('python3 -m unittest discover -s test -p "test_*.py" -v');
 
-// Force minimatch >= 5.0.1 and js-yaml >= 4.3.2 to eliminate vulnerable transitive dependencies
-project.package.addField('resolutions', { minimatch: '>=5.0.1', 'js-yaml': '^4.3.2' });
+// Force minimatch >= 5.0.1 and js-yaml >= 4.3.2 to eliminate vulnerable transitive dependencies,
+// plus the resolutions the weekly upgrade records for advisories no dependency range allows a fix
+// for (projenrc/advisories.py): each one a single descriptor ("minimatch@^9.0.4"), so a parent on
+// an unaffected major keeps it.
+const SECURITY_RESOLUTIONS = 'build/security-resolutions.json';
+const recorded: Record<string, { to: string }> = fs.existsSync(SECURITY_RESOLUTIONS)
+  ? JSON.parse(fs.readFileSync(SECURITY_RESOLUTIONS, 'utf-8')) : {};
+project.package.addField('resolutions', {
+  'minimatch': '>=5.0.1',
+  'js-yaml': '^4.3.2',
+  ...Object.fromEntries(Object.entries(recorded).map(([k, v]) => [k, v.to])),
+});
+
+// The weekly upgrade fixes advisories too: every package to the newest version its parents' ranges
+// allow (yarn's '*' doesn't match a scoped name, so '@*/*' too), then the advisories no range allows
+// a fix for, resolved to the next major. The upgrade PR's build tests the result before it merges.
+const postUpgrade = project.tasks.tryFind('post-upgrade')!;
+postUpgrade.exec("yarn up -R '*' '@*/*'", { name: 'Every package to the newest version its parents allow' });
+postUpgrade.exec(`python3 projenrc/advisories.py fix --file ${SECURITY_RESOLUTIONS}`, { name: 'Resolve advisories no range allows a fix for' });
 
 // Only required for codebuild runner
 //project.github
