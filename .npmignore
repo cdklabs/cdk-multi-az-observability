@@ -24,6 +24,7 @@ dist
 tsconfig.tsbuildinfo
 /projenrc/tsconfig.json
 !.jsii
+/build/
 /.gitattributes
 /.projenrc.ts
 /projenrc
