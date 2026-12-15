@@ -42,7 +42,7 @@ jobs:
         run: corepack enable
       - name: Setup Node.js
         id: setup_node_js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -96,7 +96,7 @@ jobs:
     steps:
       - name: Enable corepack
         run: corepack enable
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -133,7 +133,7 @@ jobs:
     steps:
       - name: Enable corepack
         run: corepack enable
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -193,7 +193,7 @@ jobs:
         with:
           distribution: corretto
           java-version: "11"
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -253,7 +253,7 @@ jobs:
     steps:
       - name: Enable corepack
         run: corepack enable
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -311,7 +311,7 @@ jobs:
     steps:
       - name: Enable corepack
         run: corepack enable
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
@@ -370,7 +370,7 @@ jobs:
     steps:
       - name: Enable corepack
         run: corepack enable
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false
