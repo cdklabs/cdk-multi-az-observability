@@ -267,17 +267,16 @@ project.tasks.tryFind('test')?.exec('python3 -m unittest discover -s test -p "te
 // The upgrade's own scripts (projenrc/*.py).
 project.tasks.tryFind('test')?.exec('python3 -m unittest discover -s projenrc -p "test_*.py"');
 
-// Force minimatch >= 5.0.1 and js-yaml >= 4.3.2 to eliminate vulnerable transitive dependencies,
-// plus the resolutions the weekly upgrade records for advisories no dependency range allows a fix
+// Force js-yaml ^4.3.2 to eliminate a vulnerable transitive dependency, plus the resolutions the weekly upgrade records for advisories no dependency range allows a fix
 // for (projenrc/advisories.py): each one a single descriptor ("minimatch@^9.0.4"), so a parent on
-// an unaffected major keeps it.
+// an unaffected major keeps it. Never a bare-name resolution across majors: "minimatch": ">=5.0.1"
+// forced minimatch 11 onto dotgitignore (^3, calls minimatch.makeRe, gone in 11) and broke release.
 const SECURITY_RESOLUTIONS = 'build/security-resolutions.json';
 // The upgrade's records (build/*.json) aren't part of the published package.
 project.npmignore?.exclude('/build/');
 const recorded: Record<string, { to: string }> = fs.existsSync(SECURITY_RESOLUTIONS)
   ? JSON.parse(fs.readFileSync(SECURITY_RESOLUTIONS, 'utf-8')) : {};
 project.package.addField('resolutions', {
-  'minimatch': '>=5.0.1',
   'js-yaml': '^4.3.2',
   ...Object.fromEntries(Object.entries(recorded).map(([k, v]) => [k, v.to])),
 });

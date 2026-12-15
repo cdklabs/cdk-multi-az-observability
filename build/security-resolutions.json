@@ -13,6 +13,13 @@
       "https://github.com/advisories/GHSA-qxr8-q827-836c"
     ]
   },
+  "minimatch@^10.2.2": {
+    "to": "^11.0.8",
+    "advisories": [
+      "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+    ]
+  },
   "tar@^7.5.7": {
     "to": "^8.0.2",
     "advisories": [
