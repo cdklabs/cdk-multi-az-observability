@@ -845,7 +845,7 @@ test('Fully instrumented service adding canaries with dynamic source', () => {
   service.addOperation(rideOperation);
   service.addOperation(payOperation);
 
-  new InstrumentedServiceMultiAZObservability(stack, 'MAZObservability', {
+  const observability = new InstrumentedServiceMultiAZObservability(stack, 'MAZObservability', {
     createDashboards: true,
     service: service,
     interval: Duration.minutes(30),
@@ -855,4 +855,13 @@ test('Fully instrumented service adding canaries with dynamic source', () => {
 
   //Template.fromStack(stack);
   app.synth();
+
+  // The operations' canary stacks deploy (and delete) one after another: all their rules'
+  // permissions are on the one canary function, whose resource policy Lambda changes one at a time.
+  const ride = observability.node.findChild('rideCanaryTest') as cdk.NestedStack;
+  const pay = observability.node.findChild('payCanaryTest') as cdk.NestedStack;
+  const parent = Template.fromStack(cdk.Stack.of(ride.nestedStackResource!)).toJSON().Resources;
+  const id = (nested: cdk.NestedStack) => cdk.Stack.of(nested.nestedStackResource!).getLogicalId(nested.nestedStackResource!);
+  expect(parent[id(ride)].DependsOn ?? []).not.toContain(id(pay));
+  expect(parent[id(pay)].DependsOn).toContain(id(ride));
 });
