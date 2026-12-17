@@ -114,6 +114,10 @@ export class InstrumentedServiceMultiAZObservability
         : false,
     });
 
+    // Each operation's canary stack after the previous one: their rules' permissions are all on the
+    // one canary function, and Lambda refuses concurrent changes to its resource policy (409).
+    let previousCanaryStack: NestedStack | undefined;
+
     props.service.operations.forEach((operation: IOperation, index: number) => {
       if (operation.optOutOfServiceCreatedCanary != true) {
         let testProps: AddCanaryTestProps = operation.canaryTestProps
@@ -125,6 +129,9 @@ export class InstrumentedServiceMultiAZObservability
           operation.operationName + 'CanaryTest',
           {},
         );
+
+        if (previousCanaryStack) nestedStack.node.addDependency(previousCanaryStack);
+        previousCanaryStack = nestedStack;
 
         let test = new CanaryTest(nestedStack, operation.operationName, {
           function: canary.function,
